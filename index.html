@@ -1,43 +1,268 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#080b10"><title>THE LAST ROOM — Livello 1</title>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07090d">
+<title>THE LAST ROOM — Livello 1: La cameretta</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#07101bd9;border:1px solid #ffffff24;border-radius:14px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 6px 24px #0008}.top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}.title{font-weight:900;letter-spacing:2px;font-size:12px;color:#e4b65d}.objective{font-size:13px;margin-top:3px;max-width:230px}.inventory{display:flex;gap:6px}.slot{width:37px;height:37px;border:1px solid #ffffff55;border-radius:9px;display:grid;place-items:center;font-size:19px;background:#09111bbd}.bottom{position:absolute;left:15px;right:15px;bottom:calc(env(safe-area-inset-bottom,8px) + 10px);display:flex;justify-content:space-between;align-items:end}.joystick{width:116px;height:116px;border:2px solid #ffffff55;border-radius:50%;background:#08111a88;position:relative;pointer-events:auto;touch-action:none}.stick{width:48px;height:48px;border-radius:50%;background:#d5d9df88;border:1px solid #ffffffaa;position:absolute;left:32px;top:32px}.actions{display:flex;flex-direction:column;gap:9px;align-items:end;pointer-events:auto}.act{border:1px solid #ffffff88;background:#0b1524d9;color:white;border-radius:50%;width:58px;height:58px;font-size:23px;touch-action: manipulation}.act small{display:block;font-size:9px}.hint{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:#070b10cc;padding:8px 12px;border-radius:20px;opacity:0;transition:.2s}.hint.show{opacity:1}.modal{position:absolute;inset:0;background:#03070bdc;display:none;align-items:center;justify-content:center;padding:24px;pointer-events:auto}.modal.show{display:flex}.box{width:min(360px,100%);background:#101923;border:1px solid #ffffff30;border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 70px #000}.box h2{margin:0 0 8px;color:#e8bc69}.box p{font-size:14px;line-height:1.5;color:#d4d9df}.box input{width:150px;padding:12px;background:#050a10;color:white;border:1px solid #9d865a;border-radius:8px;text-align:center;font-size:22px;letter-spacing:7px}.box button{margin:8px 4px 0;padding:11px 17px;border:0;border-radius:9px;background:#b58a45;color:#111;font-weight:800}.box button.secondary{background:#354352;color:#fff}#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#0b121ddd;padding:10px 15px;border-radius:10px;border:1px solid #ffffff30;font-size:13px;opacity:0;transition:.25s;max-width:85%;text-align:center}#toast.show{opacity:1}@media(min-width:700px){.joystick{width:140px;height:140px}.stick{left:42px;top:42px}}
-</style></head><body><div id="hud"><div class="top"><div class="panel"><div class="title">THE LAST ROOM · LIVELLO 1</div><div class="objective" id="objective">Trova la chiave e scappa dalla cameretta.</div></div><div class="inventory"><div class="slot" id="slot1">—</div><div class="slot">—</div><div class="slot">—</div></div></div><div class="hint" id="hint">Avvicinati e premi MANO per esaminare</div><div class="bottom"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="interact">✋<small>MANO</small></button><button class="act" id="run">🏃<small>CORRI</small></button></div></div><div id="toast"></div><div class="modal" id="modal"><div class="box" id="modalbox"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script><script>
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.Fog(0x080d16,9,23);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,80);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x8097b8,0x21150e,1.0));const moon=new THREE.DirectionalLight(0x83aeea,2.1);moon.position.set(-5,7,3);moon.castShadow=true;scene.add(moon);const lamp=new THREE.PointLight(0xffb66b,22,9,2);lamp.position.set(2.5,2.4,-1.7);scene.add(lamp);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const wood=mat(0x38271e),darkwood=mat(0x211813),wall=mat(0x49423b),floor=mat(0x30271f),fabric=mat(0x343b49),metal=mat(0x8c7854,.35,.7),skin=mat(0xb98569),shirt=mat(0x6a3430),pants=mat(0x252d39),hair=mat(0x211813),white=mat(0xc9c1ad);
-function cube(x,y,z,sx,sy,sz,material,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}function cyl(x,y,z,rt,rb,h,material){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),material);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-// room shell
-cube(0,-.16,0,10,.3,10,floor);cube(0,3,-5,10,6,.25,wall);cube(-5,3,0,.25,6,10,wall);cube(5,3,0,.25,6,10,wall);cube(0,3,5,10,6,.25,wall);cube(0,6,0,10,.2,10,darkwood);
-// wood floor planks
-for(let z=-4.5;z<5;z+=.55)cube(0,.005,z,9.8,.025,.025,wood,false);
-// door at back wall
-const door=cube(0,1.45,-4.82,1.55,2.9,.13,darkwood);for(let y=.4;y<2.6;y+=.55)cube(0,y,-4.73,1.3,.035,.025,wood,false);cyl(.55,1.35,-4.62,.08,.08,.08,metal);
-// window and panes on left wall
-cube(-4.84,3.05,-1.1,.08,2.25,2.55,mat(0x10243b,.2),false);for(let y of [2,4.1])cube(-4.75,y,-1.1,.12,.08,2.7,wood);for(let z of [-2.4,.2])cube(-4.75,3.05,z,.12,2.2,.08,wood);cube(-4.7,3.05,-1.1,.15,2.2,.08,wood);cube(-4.7,3.05,-1.1,.15,.08,2.6,wood);
-// bed
-cube(-2.6,.48,-.4,2.5,.35,3.2,darkwood);cube(-2.6,.76,-.4,2.35,.22,3.05,fabric);cube(-2.6,.94,-1.45,2.3,.24,.8,mat(0x555b68));cube(-2.6,1.05,.25,2.3,.12,1.3,mat(0x394252));cube(-2.6,1.35,-1.85,2.5,1.5,.15,wood);
-// desk and drawer
-cube(2.8,1.25,-2.0,2.3,.16,1.1,wood);for(let x of [1.9,3.7])for(let z of [-2.35,-1.65])cube(x,.6,z,.12,1.2,.12,darkwood);cube(2.8,.98,-1.42,1.35,.42,.12,darkwood);cube(2.8,.98,-1.34,.12,.07,.08,metal);
-// wardrobe
-cube(3.9,1.55,2.6,1.45,3.1,.85,darkwood);cube(3.9,1.55,2.13,.08,2.9,.08,wood);cube(3.55,1.55,2.1,.04,2.6,.04,metal);cube(4.25,1.55,2.1,.04,2.6,.04,metal);
-// bedside table and lamp
-cube(-.8,.55,-2.3,.85,1.1,.75,wood);cyl(-.8,1.25,-2.3,.28,.36,.38,mat(0xd2a66c));
-// rug
-cube(0,.025,1.2,3.6,.035,2.4,mat(0x51413a));
-// drawings and shelves
-cube(-2.6,3.1,-4.82,1.25,.85,.06,mat(0xb7a58a));cube(-2.6,3.1,-4.75,.95,.03,.02,mat(0x8c5a45));cube(-2.6,3.5,-4.75,.03,.65,.02,mat(0x8c5a45));cube(-1.7,4.3,-4.55,2,.12,.5,wood);for(let i=0;i<5;i++)cube(-2.35+i*.28,4.58,-4.55,.18,.45,.28,mat([0x554039,0x4d5960,0x72604a,0x343f4c,0x665144][i]));
-// teddy
-const teddyMat=mat(0x806044);let teddy=new THREE.Group();let ball=(g,x,y,z,s,ma)=>{let o=new THREE.Mesh(new THREE.SphereGeometry(s,16,12),ma);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};ball(teddy,0,.35,0,.28,teddyMat);ball(teddy,0,.72,0,.22,teddyMat);ball(teddy,-.17,.9,0,.1,teddyMat);ball(teddy,.17,.9,0,.1,teddyMat);ball(teddy,-.09,.75,.19,.025,mat(0x101010));ball(teddy,.09,.75,.19,.025,mat(0x101010));teddy.position.set(-3.2,1.03,-1.5);scene.add(teddy);
-// child character group
-const player=new THREE.Group();scene.add(player);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.62,5,10),shirt);torso.position.y=1.05;torso.castShadow=true;player.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.y=1.65;head.castShadow=true;player.add(head);let haircap=new THREE.Mesh(new THREE.SphereGeometry(.26,16,10,0,Math.PI*2,0,Math.PI*.58),hair);haircap.position.set(0,1.72,-.025);player.add(haircap);for(let x of [-.16,.16]){let leg=cube(x,.42,0,.18,.72,.2,pants);player.add(leg);let shoe=cube(x,.1,.07,.2,.16,.32,darkwood);player.add(shoe)}for(let x of [-.36,.36]){let arm=cube(x,1.03,0,.15,.65,.16,shirt);arm.rotation.z=x<0?-.12:.12;player.add(arm)}player.position.set(0,0,2.8);
-// interactables
-const targets=[];function target(name,pos,fn){targets.push({name,pos:new THREE.Vector3(...pos),fn})}target('orsacchiotto',[-3.2,1.1,-1.5],()=>{if(!clue){clue=true;toast('Sotto l’orsacchiotto trovi un biglietto: “Il giorno del mio compleanno: 1 - 9 - 4 - 7”.');objective.textContent='Hai trovato un indizio. Cerca il cassetto della scrivania.'}else toast('Hai già controllato l’orsacchiotto.')});target('cassetto',[2.8,1,-1.3],()=>openDrawer());target('armadio',[3.9,1.5,2.1],()=>toast('L’armadio è vuoto. Ma senti un rumore dietro la parete…'));target('porta',[0,1,-4.5],()=>{if(hasKey){showModal('LA PORTA SI APRE','La chiave gira lentamente. Il corridoio è buio. Hai completato il livello 1!','Continua',()=>{showModal('LIVELLO 1 COMPLETATO','La cameretta è alle tue spalle. Nel corridoio senti tre colpi provenire dal piano di sotto. Il prossimo livello sarà il corridoio.','Torna alla cameretta',()=>location.reload())})}else toast('È chiusa. Devi trovare una chiave.')});
-let clue=false,hasKey=false,near=null;const objective=document.getElementById('objective'),hint=document.getElementById('hint'),toastEl=document.getElementById('toast'),modal=document.getElementById('modal'),modalbox=document.getElementById('modalbox');function toast(s){toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2800)}function showModal(title,body,button,fn){modalbox.innerHTML=`<h2>${title}</h2><p>${body}</p><button id="ok">${button}</button>`;modal.classList.add('show');document.getElementById('ok').onclick=()=>{modal.classList.remove('show');fn?.()}}
-function openDrawer(){if(!clue){toast('Il cassetto ha un piccolo tastierino. Ti serve un codice. Cerca un indizio nella stanza.');return}modalbox.innerHTML='<h2>CASSETTO BLOCCATO</h2><p>Inserisci il codice a quattro cifre.</p><input id="code" inputmode="numeric" maxlength="4" placeholder="••••"><br><button id="enter">CONFERMA</button><button class="secondary" id="cancel">ANNULLA</button><p id="err"></p>';modal.classList.add('show');document.getElementById('cancel').onclick=()=>modal.classList.remove('show');document.getElementById('enter').onclick=()=>{let v=document.getElementById('code').value;if(v==='1947'){modal.classList.remove('show');hasKey=true;document.getElementById('slot1').textContent='🗝️';objective.textContent='Hai la chiave! Raggiungi la porta.';toast('Hai trovato la vecchia chiave della cameretta!')}else document.getElementById('err').textContent='Codice errato. Riprova.'}}
-// touch joystick and camera drag
-let moveX=0,moveY=0,joyOn=false,joyId=null,run=false,yaw=0.25,camDist=5.8;const joy=document.getElementById('joy'),stick=document.getElementById('stick');function joySet(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43;if(len>max){dx*=max/len;dy*=max/len}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}joy.addEventListener('pointerdown',e=>{joyOn=true;joyId=e.pointerId;joy.setPointerCapture(joyId);joySet(e)});joy.addEventListener('pointermove',e=>{if(joyOn&&e.pointerId===joyId)joySet(e)});function joyEnd(){joyOn=false;moveX=moveY=0;stick.style.transform=''}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);document.getElementById('run').addEventListener('pointerdown',()=>run=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>run=false));let drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});window.addEventListener('pointerup',()=>drag=false);document.getElementById('interact').onclick=()=>{if(near)near.fn();else toast('Non c’è nulla da esaminare qui. Avvicinati a un oggetto.')};
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(dir.lengthSq()>0){dir.normalize();player.position.addScaledVector(dir,dt*(run?3.5:2));player.rotation.y=Math.atan2(dir.x,dir.z)}player.position.x=THREE.MathUtils.clamp(player.position.x,-4.1,4.1);player.position.z=THREE.MathUtils.clamp(player.position.z,-4.25,4.2);let desired=new THREE.Vector3(player.position.x+Math.sin(yaw)*camDist,3.05,player.position.z+Math.cos(yaw)*camDist);camera.position.lerp(desired,.09);camera.lookAt(player.position.x,1.15,player.position.z-.2);near=null;let dmin=99;for(let t of targets){let d=player.position.distanceTo(new THREE.Vector3(t.pos.x,0,t.pos.z));if(d<1.65&&d<dmin){dmin=d;near=t}}hint.classList.toggle('show',!!near);hint.textContent=near?`Premi MANO per esaminare: ${near.name}`:'Usa il joystick per muoverti · Trascina lo schermo per guardarti intorno';renderer.render(scene,camera)}animate();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+:root{--gold:#d8b46b;--panel:rgba(7,12,19,.88);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070a;color:#f4f1ea;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.topbar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.objectiveCard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:10px 13px;backdrop-filter:blur(12px);box-shadow:0 10px 34px #0008;max-width:min(76vw,370px)}
+.brand{font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--gold)}
+#objective{font-size:13px;line-height:1.28;margin-top:4px}
+#subObjective{font-size:10px;color:#aab1bb;margin-top:5px;letter-spacing:.3px}
+.topActions{display:flex;gap:6px;pointer-events:auto}
+.topBtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#09111ddd;backdrop-filter:blur(10px);font-size:18px}
+#inventory{position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:12px;display:flex;gap:5px;pointer-events:none}
+.invslot{width:35px;height:35px;border:1px solid #ffffff3b;background:#08101bcc;border-radius:9px;display:grid;place-items:center;font-size:17px;box-shadow:0 5px 14px #0005}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 158px);transform:translateX(-50%);padding:9px 14px;border:1px solid #ffffff20;background:#080d14dd;border-radius:20px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s;box-shadow:0 5px 22px #0008;max-width:90vw;text-align:center}
+#hint.show{opacity:1}
+.bottom{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:space-between;align-items:end}
+#joy{width:116px;height:116px;border:2px solid #ffffff50;border-radius:50%;background:#08111a88;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 8px 26px #0005}
+#stick{width:48px;height:48px;border-radius:50%;background:#dce7f0a8;border:1px solid #ffffffbd;position:absolute;left:32px;top:32px;box-shadow:0 4px 12px #0007}
+.controls{display:flex;flex-direction:column;align-items:end;gap:8px;pointer-events:auto}
+.controlBtn{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff77;background:#09121fdf;box-shadow:0 6px 24px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:21px;touch-action:manipulation}
+.controlBtn small{font-size:9px;letter-spacing:.6px}
+.controlBtn.active{border-color:var(--gold);box-shadow:0 0 0 2px #d8b46b33,0 6px 24px #0008}
+#toast{position:absolute;top:25%;left:50%;transform:translate(-50%,-6px);max-width:88vw;text-align:center;padding:11px 15px;border:1px solid #ffffff26;border-radius:12px;background:#070c14ed;font-size:13px;line-height:1.4;opacity:0;transition:opacity .2s,transform .2s;box-shadow:0 12px 35px #0009}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal,#startScreen,#completeScreen{position:fixed;inset:0;z-index:10;background:rgba(1,3,7,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:22px;pointer-events:auto}
+#modal.show,#startScreen.show,#completeScreen.show{display:flex}
+.dialog{width:min(390px,100%);background:linear-gradient(155deg,#151b24,#090e15);border:1px solid #ffffff2c;border-radius:19px;padding:22px;box-shadow:0 25px 90px #000c;text-align:center;max-height:85vh;overflow:auto}
+.dialog .eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--gold);font-weight:900}
+.dialog h1,.dialog h2{margin:7px 0 10px;line-height:1.12}
+.dialog h1{font-size:29px;letter-spacing:2px}
+.dialog h2{font-size:22px}
+.dialog p{font-size:14px;line-height:1.55;color:#cbd0d7;margin:8px 0 15px}
+.dialog .note{font-family:Georgia,serif;font-size:19px;letter-spacing:2px;color:#17130d;background:#d7c6a0;padding:14px 12px;border-radius:4px;box-shadow:0 5px 15px #0007;transform:rotate(-1deg);margin:14px 0}
+.dialog input{width:160px;padding:12px 10px;border:1px solid #ab8b54;border-radius:10px;background:#05080d;color:white;text-align:center;font-size:24px;letter-spacing:9px;outline:none}
+.dialog button{padding:12px 18px;border:0;border-radius:10px;background:var(--gold);color:#17120a;font-weight:900;margin:6px 4px 0;font-size:13px}
+.dialog button.secondary{background:#293442;color:#eef1f5}
+#loadingLine{height:5px;background:#29313d;border-radius:5px;overflow:hidden;margin:16px 0 7px}
+#loadingBar{height:100%;width:0;background:var(--gold);transition:width .25s}
+#loadingText{font-size:11px;color:#aab2bd}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9;transition:opacity 1.5s}
+#fade.on{opacity:1}
+#credits{font-size:10px;color:#818b98;text-align:left;line-height:1.5;margin-top:14px}
+#credits a{color:#d8b46b}
+@media(min-width:700px){#joy{width:136px;height:136px}#stick{left:42px;top:42px}.controlBtn{width:64px;height:64px}.bottom{left:28px;right:28px}.objectiveCard{max-width:430px}.topbar{left:20px;right:20px}}
+@media(max-height:650px){#joy{width:96px;height:96px}#stick{left:23px;top:23px}#hint{bottom:calc(env(safe-area-inset-bottom) + 125px)}.controlBtn{width:52px;height:52px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="topbar">
+  <div class="objectiveCard"><div class="brand">THE LAST ROOM · LIVELLO 1</div><div id="objective">La cameretta</div><div id="subObjective">ESPLORA LA STANZA</div></div>
+  <div class="topActions"><button class="topBtn" id="journalBtn" aria-label="Diario">📓</button><button class="topBtn" id="soundBtn" aria-label="Audio">♫</button></div>
+ </div>
+ <div id="inventory"><div class="invslot" id="slotNote">—</div><div class="invslot" id="slotKey">—</div><div class="invslot" id="slotExtra">—</div></div>
+ <div id="hint">Avvicinati e premi MANO</div>
+ <div class="bottom">
+  <div id="joy"><div id="stick"></div></div>
+  <div class="controls">
+   <button class="controlBtn" id="interact">✋<small>MANO</small></button>
+   <button class="controlBtn" id="torch">🔦<small>TORCIA</small></button>
+   <button class="controlBtn" id="run">🏃<small>CORRI</small></button>
+  </div>
+ </div>
+ <div id="toast"></div>
+</div>
+<div id="modal"><div class="dialog" id="modalBox"></div></div>
+<div id="startScreen" class="show"><div class="dialog">
+ <div class="eyebrow">UN INCUBO INIZIA QUI</div><h1>THE LAST ROOM</h1><h2>01 · LA CAMERETTA</h2>
+ <p>Ti svegli nel cuore della notte. La porta è chiusa e non ricordi come sei finito qui. Devi trovare una chiave e uscire senza fare rumore.</p>
+ <div id="loadingLine"><div id="loadingBar"></div></div><div id="loadingText">Preparazione della stanza…</div>
+ <button id="startBtn">ENTRA NELLA STANZA</button>
+ <div id="credits">Modelli 3D CC0: Teenager, Teddy Bear, Old Iron Bed, Office Desk e Old Wardrobe — Grab3D. I modelli vengono caricati online. Serve una connessione internet.</div>
+ </div></div>
+<div id="completeScreen"><div class="dialog"><div class="eyebrow">CAPITOLO 01 · COMPLETATO</div><h1>SEI USCITO.</h1><p>La porta si chiude alle tue spalle. Dal piano di sotto arriva un rumore lento, come qualcuno che trascina una sedia.</p><p style="color:#d8b46b;font-weight:800;letter-spacing:1.5px">MA NON SEI SOLO IN CASA.</p><button id="replayBtn">RIGIOCA IL LIVELLO</button></div></div>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+(()=>{
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.FogExp2(0x11151c,.034);
+const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,65);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.appendChild(renderer.domElement);
+
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={wall:mat(0x4c4947),trim:mat(0x302a25),wood:mat(0x493326),darkWood:mat(0x211812),metal:mat(0x8c8069,.36,.72),glass:mat(0x15273b,.2,.08),fabric:mat(0x4b5360),rug:mat(0x453b3d),paper:mat(0xd0c3a6),black:mat(0x090b0e),gold:mat(0xb28a4c,.35,.55)};
+function box(parent,x,y,z,sx,sy,sz,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
+function sphere(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function cylinder(parent,x,y,z,rt,rb,h,material,segments=18){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function texture(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
+const floorTex=texture((g,w,h)=>{g.fillStyle='#514034';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=128){g.fillStyle='#231a14';g.fillRect(0,y,w,5);for(let x=(y/128%2)*120;x<w;x+=240){g.fillStyle='#302219';g.fillRect(x,y,4,128);}}for(let i=0;i<1400;i++){g.fillStyle=`rgba(${i%2?16:150},${i%2?10:98},${i%2?5:68},${Math.random()*.17})`;g.fillRect(Math.random()*w,Math.random()*h,Math.random()*18+1,1);}},512,512);floorTex.repeat.set(3.2,3.2);
+const wallTex=texture((g,w,h)=>{g.fillStyle='#514d49';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=68){g.strokeStyle='rgba(20,16,14,.2)';g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}for(let y=0;y<h;y+=82){g.strokeStyle='rgba(195,177,150,.09)';g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}for(let i=0;i<2300;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(Math.random()*w,Math.random()*h,Math.random()*3+1,Math.random()*3+1);}},512,512);
+const floorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:.96});const wallpaper=new THREE.MeshStandardMaterial({map:wallTex,roughness:1});
+
+// LUCI: una luce lunare fredda dalla finestra e una lampada calda sulla scrivania.
+scene.add(new THREE.HemisphereLight(0x9caec4,0x211812,.72));scene.add(new THREE.AmbientLight(0x637080,.34));
+const moon=new THREE.DirectionalLight(0x9cbbe0,1.75);moon.position.set(-5,7,-1);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-9;moon.shadow.camera.right=9;moon.shadow.camera.top=9;moon.shadow.camera.bottom=-9;scene.add(moon);
+const lampLight=new THREE.PointLight(0xffb66c,25,10,2);lampLight.position.set(2.2,2.0,-1.45);scene.add(lampLight);
+const windowLight=new THREE.PointLight(0x8fb9e7,8,8,2);windowLight.position.set(-5,2.8,-1.6);scene.add(windowLight);
+const torch=new THREE.SpotLight(0xffe6c6,0,14,Math.PI/7,.38,1.5);torch.castShadow=false;scene.add(torch);scene.add(torch.target);
+
+// STANZA
+box(scene,0,-.17,0,11.6,.34,11.6,floorMat);
+box(scene,-3.425,3.05,-5.8,4.75,6.1,.24,wallpaper);box(scene,3.425,3.05,-5.8,4.75,6.1,.24,wallpaper);box(scene,0,4.65,-5.8,2.1,2.9,.24,wallpaper);box(scene,-5.8,3.05,0,.24,6.1,11.6,wallpaper);box(scene,5.8,3.05,0,.24,6.1,11.6,wallpaper);box(scene,0,3.05,5.8,11.6,6.1,.24,wallpaper);
+// battiscopa e modanature
+for(let x=-5.55;x<=5.55;x+=.45){box(scene,x,.12,-5.65,.43,.24,.055,M.trim,false);box(scene,x,.12,5.65,.43,.24,.055,M.trim,false);}
+box(scene,-5.65,.12,0,.055,.24,11.1,M.trim,false);box(scene,5.65,.12,0,.055,.24,11.1,M.trim,false);
+for(let y of [2.8,3.02]){box(scene,0,y,-5.64,11.25,.04,.05,M.trim,false);box(scene,-5.64,y,0,.05,.04,11.2,M.trim,false);box(scene,5.64,y,0,.05,.04,11.2,M.trim,false);}
+// finestra lato sinistro con vetro, croce e tende
+box(scene,-5.65,2.8,-1.45,.07,2.15,2.5,M.glass,false);
+for(let z of [-2.7,-.2])box(scene,-5.57,2.8,z,.12,2.35,.09,M.darkWood);
+for(let y of [1.68,3.92])box(scene,-5.57,y,-1.45,.12,.09,2.58,M.darkWood);
+box(scene,-5.5,2.8,-1.45,.08,2.1,.06,M.darkWood);box(scene,-5.5,2.8,-1.45,.08,.06,2.4,M.darkWood);
+const curtain=mat(0x51414a);for(let z of [-2.85,-.05]){const c=box(scene,-5.39,2.78,z,.34,2.55,.65,curtain);c.rotation.y=.05;}
+// porta di uscita e cornice: si apre nell'animazione finale
+// piccolo tratto di corridoio oltre la soglia
+box(scene,0,-.17,-8.35,3.6,.34,5.1,mat(0x282522));box(scene,-1.85,1.7,-8.35,.18,3.4,5.1,mat(0x302a27));box(scene,1.85,1.7,-8.35,.18,3.4,5.1,mat(0x302a27));box(scene,0,3.35,-8.35,3.6,.18,5.1,mat(0x211c1a));
+const corridorLight=new THREE.PointLight(0x8c9bb4,1.8,5,2);corridorLight.position.set(0,2.5,-8.4);scene.add(corridorLight);
+const doorFrame=new THREE.Group();doorFrame.position.set(0,0,-5.62);scene.add(doorFrame);
+box(doorFrame,0,1.42,0,1.85,2.92,.16,M.darkWood);
+const doorPivot=new THREE.Group();doorPivot.position.set(-.78,0,.13);doorFrame.add(doorPivot);
+box(doorPivot,.72,1.35,0,1.42,2.68,.14,mat(0x3c2a20));
+for(let x of [.25,1.19]){box(doorPivot,x,1.35,.085,.07,2.42,.04,mat(0x664a34));}
+for(let y of [.5,2.18])box(doorPivot,.72,y,.09,1.12,.06,.04,mat(0x674b35));
+sphere(doorPivot,1.25,1.3,.17,.075,.075,.075,M.gold);box(doorFrame,0,2.95,0,2.05,.15,.25,M.trim);
+// numero della stanza
+const sign=box(scene,0,2.65,-5.43,.44,.28,.05,mat(0x191715));
+
+// QUADRI E DETTAGLI DI PARETE
+function frame(x,y,z,rotationY=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotationY;scene.add(g);box(g,0,0,0,.78,.62,.08,M.darkWood);box(g,0,0,.05,.66,.5,.025,mat(0x86735b));box(g,0,0,.07,.55,.39,.02,mat(0x28333b));sphere(g,-.1,-.04,.09,.11,.14,.025,mat(0x80715b));return g;}
+frame(-2.2,2.6,-5.55);frame(3.7,2.45,-5.55);
+// piccole stelle e carta da parati consumata
+for(let i=0;i<14;i++){const s=sphere(scene,-4.8+Math.random()*9.6,2.2+Math.random()*2.2,-5.48,.018,.018,.012,mat(0x9b8669));s.castShadow=false;}
+
+// PROPS DI SFONDO: tappeto, blocchi, libri, comodino, lampada e giocattoli
+const rug=box(scene,-1.5,.025,1.4,3.6,.035,3.3,M.rug,false);rug.rotation.y=-.12;
+const nightstand=new THREE.Group();nightstand.position.set(-4.05,0,1.0);scene.add(nightstand);box(nightstand,0,.54,0,.85,1.05,.75,M.wood);box(nightstand,0,1.08,0,.95,.1,.84,M.darkWood);box(nightstand,0,.65,.39,.55,.37,.045,mat(0x32251d));sphere(nightstand,.24,.67,.43,.025,.025,.025,M.gold);
+// lamp on nightstand
+cylinder(nightstand,0,1.34,0,.05,.05,.42,M.metal);const shade=cylinder(nightstand,0,1.62,0,.27,.15,.32,mat(0x9b7653));
+const lampGlow=new THREE.PointLight(0xffb969,7,5,2);lampGlow.position.set(-4.05,1.7,1);scene.add(lampGlow);
+for(let i=0;i<5;i++){const book=box(scene,-1.1+i*.11,.12,-3.3,.08,.22,.52,mat([0x4b2420,0x343b4b,0x77705a,0x553b2c,0x293d39][i]));book.rotation.z=(i-2)*.07;}
+for(let x of [-.5,.05,.6]){const cube=box(scene,x,.16,3.05,.28,.28,.28,mat([0x7d4e36,0x3b5961,0x9b7545][Math.round((x+.5)/.55)]));cube.rotation.y=.2;}
+// giocattolo di legno low-detail secondario
+const car=new THREE.Group();car.position.set(1.1,.12,2.7);scene.add(car);box(car,0,.16,0,.48,.18,.23,mat(0x8b382b));box(car,0,.28,-.02,.23,.14,.19,mat(0xa6a09a));for(let x of [-.15,.15])for(let z of [-.14,.14])cylinder(car,x,.08,z,.07,.07,.045,mat(0x141719),12).rotation.x=Math.PI/2;
+
+// MODELLI GLB REALI — CC0, caricati dai rispettivi link pubblici.
+const loader=new GLTFLoader();let loadedAssets=0,failedAssets=0,totalAssets=5;
+const modelState={player:false,bed:false,desk:false,teddy:false,wardrobe:false};
+function updateLoading(name,ok){loadedAssets++;if(!ok)failedAssets++;$('loadingBar').style.width=Math.round(loadedAssets/totalAssets*100)+'%';$('loadingText').textContent=loadedAssets<totalAssets?`Modelli 3D: ${loadedAssets}/${totalAssets}`:(failedAssets?`Stanza pronta · ${failedAssets} modello/i non disponibili`:'Modelli 3D pronti');}
+function fitLoaded(gltf,targetHeight,position,rotation=0){const original=gltf.scene;original.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.FrontSide;}}});const b=new THREE.Box3().setFromObject(original);const size=new THREE.Vector3();b.getSize(size);const scale=targetHeight/Math.max(.001,size.y);original.scale.setScalar(scale);const b2=new THREE.Box3().setFromObject(original);const c=new THREE.Vector3();b2.getCenter(c);original.position.x-=c.x;original.position.z-=c.z;original.position.y-=b2.min.y;const holder=new THREE.Group();holder.position.set(position[0],position[1]||0,position[2]);holder.rotation.y=rotation;holder.add(original);scene.add(holder);return holder;}
+async function loadGrabModel(slug,preferRigged=false){const response=await fetch(`https://grab3d.com/api/v1/models/${slug}.json`,{mode:'cors',cache:'force-cache'});if(!response.ok)throw new Error(`API Grab3D ${response.status}`);const data=await response.json();let files=(preferRigged&&data.rigged&&data.rigged.files)?data.rigged.files:data.files;let glbs=(files||[]).filter(f=>f.format==='glb');let file=glbs.find(f=>f.variant==='light')||glbs[0];if(!file&&preferRigged){glbs=(data.files||[]).filter(f=>f.format==='glb');file=glbs.find(f=>f.variant==='light')||glbs[0];}if(!file||!file.url)throw new Error(`GLB non trovato: ${slug}`);return await loader.loadAsync(file.url);}
+function addFallback(kind,pos){const g=new THREE.Group();g.position.set(...pos);scene.add(g);
+ if(kind==='player'){sphere(g,0,1.45,0,.24,.28,.22,mat(0xc08b72));sphere(g,0,1.13,0,.29,.4,.19,mat(0x45515b));cylinder(g,-.12,.45,0,.09,.09,.65,mat(0x2d3540));cylinder(g,.12,.45,0,.09,.09,.65,mat(0x2d3540));sphere(g,-.25,1.1,0,.08,.3,.09,mat(0x45515b));sphere(g,.25,1.1,0,.08,.3,.09,mat(0x45515b));}
+ if(kind==='bed'){box(g,0,.38,0,1.35,.55,2.15,mat(0x3c322e));box(g,0,.72,0,1.27,.22,2.12,mat(0x6d7076));box(g,0,.87,-.7,1.2,.12,.55,mat(0xc1b8aa));}
+ if(kind==='desk'){box(g,0,.73,0,1.6,.12,.8,mat(0x4c3525));for(let x of [-.68,.68])for(let z of [-.28,.28])box(g,x,.35,z,.12,.7,.12,mat(0x26282a));}
+ if(kind==='teddy'){sphere(g,0,.23,0,.2,.23,.16,mat(0x98704e));sphere(g,0,.52,0,.16,.17,.14,mat(0x98704e));for(let x of [-.12,.12])sphere(g,x,.65,0,.07,.08,.07,mat(0x98704e));}
+ if(kind==='wardrobe'){box(g,0,1,0,1.15,2,.65,mat(0x4b3b32));box(g,0,1,.34,1.02,1.82,.05,mat(0x665145));}
+ return g;}
+let playerRoot=new THREE.Group();scene.add(playerRoot);playerRoot.position.set(0,0,4.2);
+let playerVisual=new THREE.Group();playerVisual.rotation.y=Math.PI;playerRoot.add(playerVisual);
+let animationMixer=null,walkAction=null,runAction=null,idleAction=null;
+(async()=>{try{const gltf=await loadGrabModel('teen-character',true);const model=fitLoaded(gltf,1.48,[0,0,0],0);playerVisual.add(model);modelState.player=true;if(gltf.animations&&gltf.animations.length){animationMixer=new THREE.AnimationMixer(model);const walk=gltf.animations.find(a=>/walk/i.test(a.name));const runClip=gltf.animations.find(a=>/run/i.test(a.name));const idle=gltf.animations.find(a=>/idle/i.test(a.name));if(walk)walkAction=animationMixer.clipAction(walk);if(runClip)runAction=animationMixer.clipAction(runClip);if(idle)idleAction=animationMixer.clipAction(idle);if(idle)idle.play();}}catch(e){playerVisual.add(addFallback('player',[0,0,0]));}updateLoading('player',modelState.player);})();
+let bedModel=null,deskModel=null,teddyModel=null,wardrobeModel=null;
+(async()=>{try{const g=await loadGrabModel('old-iron-bed');bedModel=fitLoaded(g,1.28,[-3.45,0,.9],Math.PI/2);modelState.bed=true;}catch(e){bedModel=addFallback('bed',[-3.45,0,.9]);}updateLoading('bed',modelState.bed);})();
+(async()=>{try{const g=await loadGrabModel('office-desk');deskModel=fitLoaded(g,.82,[2.8,0,-1.65],Math.PI);modelState.desk=true;}catch(e){deskModel=addFallback('desk',[2.8,0,-1.65]);}updateLoading('desk',modelState.desk);})();
+(async()=>{try{const g=await loadGrabModel('teddy-bear');teddyModel=fitLoaded(g,.43,[-3.45,1.02,.45],Math.PI/2);modelState.teddy=true;}catch(e){teddyModel=addFallback('teddy',[-3.45,1.02,.45]);}updateLoading('teddy',modelState.teddy);})();
+(async()=>{try{const g=await loadGrabModel('old-wardrobe');wardrobeModel=fitLoaded(g,2.05,[4.35,0,2.1],Math.PI);modelState.wardrobe=true;}catch(e){wardrobeModel=addFallback('wardrobe',[4.35,0,2.1]);}updateLoading('wardrobe',modelState.wardrobe);})();
+
+// CHIAVE 3D
+const keyGroup=new THREE.Group();keyGroup.visible=false;scene.add(keyGroup);keyGroup.position.set(2.35,.98,-1.35);const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,10,24),M.gold);keyGroup.add(keyRing);const keyShaft=cylinder(keyGroup,0,-.15,0,.025,.025,.28,M.gold);keyShaft.rotation.z=Math.PI/2;for(let i=0;i<2;i++)box(keyGroup,.09+i*.07,-.22,0,.04,.09,.035,M.gold);
+
+// OMBRA ALLA FINESTRA: si vede solo durante il piccolo evento horror.
+const shadowMat=new THREE.MeshBasicMaterial({color:0x030406,side:THREE.DoubleSide});const shadow=new THREE.Group();shadow.position.set(-5.23,0,-1.5);shadow.visible=false;scene.add(shadow);
+sphere(shadow,0,1.62,0,.25,.32,.11,shadowMat);cylinder(shadow,-.17,.92,0,.1,.08,.95,shadowMat);cylinder(shadow,.17,.92,0,.1,.08,.95,shadowMat);const shadowBody=cylinder(shadow,0,1.1,0,.2,.29,.75,shadowMat);
+
+// INPUT E STATO DI GIOCO
+let yaw=0,moveX=0,moveY=0,joyOn=false,joyId=null,isRunning=false,torchOn=false,near=null,drawerUnlocked=false,hasNote=false,hasKey=false,doorOpening=false,doorDone=false,scareDone=false,lampOn=true,gameStarted=false,gameFinished=false;
+let noteText='Il biglietto è ingiallito: “Il giorno che non dimenticherò mai: 1 - 9 - 4 - 7”.';
+const objective=$('objective'),sub=$('subObjective'),hint=$('hint'),modal=$('modal'),modalBox=$('modalBox');
+function setObjective(a,b){objective.textContent=a;sub.textContent=b;}
+let toastTimer=null;function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2800);}
+function openModal(html){modalBox.innerHTML=html;modal.classList.add('show');}
+function closeModal(){modal.classList.remove('show');}
+function addNote(){hasNote=true;$('slotNote').textContent='📜';setObjective('Hai trovato un biglietto.','CERCA IL CASSETTO DELLA SCRIVANIA');}
+function addKey(){hasKey=true;$('slotKey').textContent='🗝️';keyGroup.visible=false;setObjective('Hai preso la chiave.','TORNA ALLA PORTA');toast('La chiave è fredda e coperta di polvere.');sound('key');}
+function journal(){let line=hasNote?'<div class="note">1 9 4 7</div><p>'+noteText+'</p>':'<p>Il diario è vuoto. Esamina gli oggetti della cameretta per trovare indizi.</p>';openModal('<div class="eyebrow">DIARIO DI NOTTE</div><h2>Appunti</h2>'+line+'<button id="journalClose">CHIUDI</button>');$('journalClose').onclick=closeModal;}
+$('journalBtn').onclick=journal;
+
+function sound(type){if(!$('soundBtn').classList.contains('muted')){try{const C=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);let freq=type==='knock'?72:type==='key'?660:type==='door'?90:type==='wrong'?120:220;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);if(type==='wrong')osc.frequency.exponentialRampToValueAtTime(70,audioCtx.currentTime+.18);if(type==='key')osc.frequency.exponentialRampToValueAtTime(940,audioCtx.currentTime+.11);gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(type==='knock'?.16:.07,audioCtx.currentTime+.018);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+(type==='knock'?.35:.23));osc.start();osc.stop(audioCtx.currentTime+.4);}catch(e){}}
+}
+let audioCtx=null;$('soundBtn').onclick=()=>{$('soundBtn').classList.toggle('muted');toast($('soundBtn').classList.contains('muted')?'Audio disattivato':'Audio attivato');};
+
+const targets=[];function target(name,pos,fn,range=1.65){targets.push({name,pos:new THREE.Vector3(pos[0],0,pos[1]),fn,range});}
+// Collisioni semplici: il personaggio non attraversa letto, scrivania e armadio.
+const obstacles=[{x:-3.45,z:.9,rx:1.25,rz:.78},{x:-4.05,z:1.0,rx:.48,rz:.48},{x:2.8,z:-1.65,rx:.95,rz:.5},{x:4.35,z:2.1,rx:.72,rz:.48}];
+function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.rx&&Math.abs(z-o.z)<o.rz);}
+target('orsacchiotto',[-3.45,.45],()=>{if(!hasNote){addNote();openModal('<div class="eyebrow">OGGETTO ESAMINATO</div><h2>L’orsacchiotto</h2><p>È consumato, ma sembra che qualcuno lo abbia spostato da poco. Sotto la zampa trovi un biglietto piegato.</p><div class="note">1 — 9 — 4 — 7</div><button id="noteOk">HO CAPITO</button>');$('noteOk').onclick=closeModal;sound('key');}else openModal('<div class="eyebrow">OGGETTO ESAMINATO</div><h2>L’orsacchiotto</h2><p>Hai già preso il biglietto. Il giocattolo ti sembra quasi rivolto verso di te.</p><button id="teddyClose">CHIUDI</button>');if($('teddyClose'))$('teddyClose').onclick=closeModal;});
+target('cassetto della scrivania',[2.8,-1.65],()=>openDrawer(),1.7);
+target('armadio',[4.35,2.1],()=>{if(!scareDone){scareDone=true;triggerScare();}else openModal('<div class="eyebrow">ARMADIO</div><h2>Il silenzio</h2><p>La porta dell’armadio è socchiusa. Dentro non c’è niente, ma senti ancora un odore di terra bagnata.</p><button id="wardClose">CHIUDI</button>');if($('wardClose'))$('wardClose').onclick=closeModal;},1.7);
+target('lampada',[-4.05,1],()=>{lampOn=!lampOn;lampGlow.intensity=lampOn?7:0;toast(lampOn?'La lampada si accende.':'La lampada si spegne.');sound('switch');},1.4);
+target('finestra',[-5.15,-1.5],()=>{openModal('<div class="eyebrow">FINESTRA</div><h2>Fuori è buio</h2><p>Il vetro è gelido. Per un istante ti sembra di vedere qualcuno dall’altra parte, ma quando sbatti le palpebre non c’è più nessuno.</p><button id="windowClose">ALLONTANATI</button>');$('windowClose').onclick=closeModal;},1.8);
+target('porta',[0,-5.12],()=>openDoor(),1.85);
+if(true){const t=targets.find(t=>t.name==='finestra');}
+function openDrawer(){if(!hasNote){toast('Il cassetto è bloccato. Cerca un indizio nella stanza.');return;}if(drawerUnlocked){toast('Il cassetto è già aperto.');return;}
+ openModal('<div class="eyebrow">SCRIVANIA · CASSETTO</div><h2>Blocco a combinazione</h2><p>Quattro cifre. Il numero deve essere scritto da qualche parte nella stanza.</p><input id="codeInput" inputmode="numeric" maxlength="4" placeholder="••••"><div><button id="codeEnter">SBLOCCA</button><button class="secondary" id="codeCancel">ANNULLA</button></div><p id="codeError" style="min-height:18px;color:#e69a8b"></p>');$('codeCancel').onclick=closeModal;$('codeEnter').onclick=()=>{const v=$('codeInput').value;if(v==='1947'){drawerUnlocked=true;closeModal();keyGroup.visible=true;setObjective('Hai aperto il cassetto.','PRENDI LA CHIAVE');toast('Click. Il cassetto si apre lentamente.');sound('key');lampFlicker=2.4;setTimeout(()=>{if(!gameFinished){toast('Toc toc… Qualcuno ha bussato alla porta.');sound('knock');}},1100);}else{$('codeError').textContent='Codice errato. Riprova.';sound('wrong');}};}
+target('chiave',[2.35,-1.35],()=>{if(drawerUnlocked&&!hasKey)addKey();else if(!drawerUnlocked)toast('La chiave è ancora nascosta.');},1.55);
+
+function triggerScare(){lampFlicker=3.1;shadow.visible=true;shadow.scale.setScalar(.85);toast('Un rumore proviene dall’interno dell’armadio.');sound('knock');scareTimer=2.8;}
+let scareTimer=0,lampFlicker=0,shake=0;
+function openDoor(){if(!hasKey){toast('La porta è chiusa. Devi trovare la chiave.');sound('wrong');return;}if(doorOpening||doorDone)return;doorOpening=true;setObjective('La serratura scatta.','ESCI DALLA CAMERETTA');sound('door');toast('La porta si apre lentamente…');}
+
+// TORCIA
+$('torch').onclick=()=>{torchOn=!torchOn;$('torch').classList.toggle('active',torchOn);torch.intensity=torchOn?26:0;toast(torchOn?'Torcia accesa':'Torcia spenta');sound('switch');};
+
+// JOYSTICK TOUCH
+const joy=$('joy'),stick=$('stick');function setJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=r.width*.37;if(len>max){dx*=max/len;dy*=max/len;}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyOn=true;joyId=e.pointerId;joy.setPointerCapture(joyId);setJoy(e);});joy.addEventListener('pointermove',e=>{if(joyOn&&e.pointerId===joyId)setJoy(e);});function joyEnd(){joyOn=false;moveX=moveY=0;stick.style.transform='';}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+$('run').addEventListener('pointerdown',e=>{e.preventDefault();isRunning=true;$('run').classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('run').addEventListener(ev,()=>{isRunning=false;$('run').classList.remove('active');}));
+$('interact').onclick=()=>{if(modal.classList.contains('show'))return;if(near)near.fn();else toast('Avvicinati a un oggetto per esaminarlo.');if(navigator.vibrate)navigator.vibrate(12);};
+let drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag=true;lastX=e.clientX;});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX;}});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);
+// Comandi tastiera per test su computer
+const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')$('interact').click();if(e.key==='Shift')isRunning=true;if(e.key.toLowerCase()==='f')$('torch').click();});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')isRunning=false;});
+
+// START E CHIUSURA
+$('startBtn').onclick=()=>{gameStarted=true;$('startScreen').classList.remove('show');setObjective('Trova l’indizio nascosto.','ESAMINA L’ORSACCHIOTTO');if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();toast('Ti sei svegliato. La porta non si apre.');};
+$('replayBtn').onclick=()=>location.reload();
+
+
+// ANIMAZIONE
+const clock=new THREE.Clock();let walkTime=0;const forward=new THREE.Vector3(),right=new THREE.Vector3(),direction=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),elapsed=clock.elapsedTime;
+ if(gameStarted&&!modal.classList.contains('show')&&!gameFinished){
+  let ix=moveX,iy=moveY;if(keys.w||keys.arrowup)iy=-1;if(keys.s||keys.arrowdown)iy=1;if(keys.a||keys.arrowleft)ix=-1;if(keys.d||keys.arrowright)ix=1;
+  forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));direction.copy(forward).multiplyScalar(-iy).addScaledVector(right,ix);const moving=direction.lengthSq()>.025;
+  if(moving){direction.normalize();const speed=isRunning?3.15:1.75;const nx=playerRoot.position.x+direction.x*dt*speed,nz=playerRoot.position.z+direction.z*dt*speed;if(!blocked(nx,playerRoot.position.z))playerRoot.position.x=nx;if(!blocked(playerRoot.position.x,nz))playerRoot.position.z=nz;playerVisual.rotation.y=Math.atan2(direction.x,direction.z);walkTime+=dt*(isRunning?12:8);playerVisual.position.y=Math.abs(Math.sin(walkTime*2))*.035;if(animationMixer){const chosen=isRunning?runAction:walkAction;if(chosen&&chosen!==activeAction){activeAction?.fadeOut(.15);chosen.reset().fadeIn(.15).play();activeAction=chosen;}}}
+  else{playerVisual.position.y=Math.sin(elapsed*1.6)*.008;if(animationMixer){if(idleAction&&activeAction!==idleAction){activeAction?.fadeOut(.2);idleAction.reset().fadeIn(.2).play();activeAction=idleAction;}}}
+  playerRoot.position.x=THREE.MathUtils.clamp(playerRoot.position.x,-5.0,5.0);playerRoot.position.z=THREE.MathUtils.clamp(playerRoot.position.z,-5.05,5.05);
+  if(animationMixer)animationMixer.update(dt);
+  // camera segue il bambino e guarda leggermente sopra la testa
+  const camBack=5.15;const desired=new THREE.Vector3(playerRoot.position.x+Math.sin(yaw)*camBack,3.0,playerRoot.position.z+Math.cos(yaw)*camBack);camera.position.lerp(desired,.09);camera.lookAt(playerRoot.position.x,1.18,playerRoot.position.z-.28);
+  torch.position.set(playerRoot.position.x,1.52,playerRoot.position.z);const fwd=new THREE.Vector3(Math.sin(playerVisual.rotation.y),0,Math.cos(playerVisual.rotation.y));torch.target.position.copy(playerRoot.position).addScaledVector(fwd,5).add(new THREE.Vector3(0,.15,0));
+  near=null;let min=99;for(const t of targets){if(t.name==='chiave'&&(!drawerUnlocked||hasKey))continue;const d=Math.hypot(playerRoot.position.x-t.pos.x,playerRoot.position.z-t.pos.y);if(d<t.range&&d<min){near=t;min=d;}}
+  hint.classList.toggle('show',!!near);hint.textContent=near?`PREMI MANO · ${near.name.toUpperCase()}`:'JOYSTICK · MUOVITI  |  TRASCINA · GUARDA INTORNO';
+  if(lampFlicker>0){lampFlicker-=dt;const v=Math.random();lampLight.intensity=v>.2?25:2;lampGlow.intensity=v>.3?7:0;if(lampFlicker<=0){lampLight.intensity=25;lampGlow.intensity=lampOn?7:0;}}
+  if(scareTimer>0){scareTimer-=dt;shadow.position.z=-1.5+Math.sin(elapsed*4)*.08;shadow.visible=scareTimer>.6;if(scareTimer<.9)shadow.visible=false;}
+  if(doorOpening){doorPivot.rotation.y=THREE.MathUtils.damp(doorPivot.rotation.y,-1.35,2.2,dt);if(Math.abs(doorPivot.rotation.y+1.35)<.04){doorOpening=false;doorDone=true;gameFinished=true;$('fade').classList.add('on');setTimeout(()=>$('completeScreen').classList.add('show'),1500);}}
+ }
+ renderer.render(scene,camera);
+}
+let activeAction=null;animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));});
+})();
+</script>
+</body>
+</html>
